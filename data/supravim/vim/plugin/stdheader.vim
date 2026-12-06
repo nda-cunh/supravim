@@ -130,6 +130,17 @@ def Insert()
 	endwhile
 enddef
 
+def JoinSetline(lnum: number, text: string)
+	if getline(lnum) ==# text
+		return
+	endif
+	try
+		undojoin
+	catch /^Vim\%((\a\+)\)\=:E790:/
+	endtry
+	setline(lnum, text)
+enddef
+
 def Update(is_force: bool = false): bool
 	if is_force == false && g:sp_stdheader_refresh == false
 		return false
@@ -137,9 +148,9 @@ def Update(is_force: bool = false): bool
 	call Filetype()
 	if getline(9) =~ start .. repeat(' ', margin - strlen(start)) .. "Updated: "
 		if &mod || is_force
-			call setline(9, Line(9))
+			JoinSetline(9, Line(9))
 		endif
-		call setline(4, Line(4))
+		JoinSetline(4, Line(4))
 		return false
 	endif
 	return true
