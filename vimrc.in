@@ -11,6 +11,16 @@ if exists('*bindtextdomain')
 	endif
 endif
 
+def g:SupraGettext(text: string): string
+	if !has('gettext')
+		return text
+	elseif has('patch-9.1.0560')
+		return gettext(text, 'supravim')
+	else
+		return gettext(text)
+	endif
+enddef
+
 #--------------- Colors Theme ---------------"
 syntax on
 

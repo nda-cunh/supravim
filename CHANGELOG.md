@@ -1,3 +1,7 @@
+# 6.85
+- Fix Vala syntax: code after a `"""` verbatim string was sometimes highlighted as a string after a jump
+- Fix: calls to `gettext(text, 'supravim')` replaced by `g:SupraGettext(text)` for compatibility
+
 # 6.84
 - Rework the 42 header: automatically resolve header merge conflicts and remove the old 42 plugin cleanly
 - Add `stdheader/refresh`, `stdheader/user` and `stdheader/mail` options

@@ -48,7 +48,7 @@ export def Register(option: dict<any>)
 	if opt_type == 'choice' || opt_type == 'multiple_choice'
 		var opts = get(option, 'choice', [])
 		if type(opts) != v:t_list || empty(opts)
-			echom printf(gettext("Option '%s' of type '%s' requires a non-empty 'choice' list", "supravim"), option.id, opt_type)
+			echom printf(g:SupraGettext("Option '%s' of type '%s' requires a non-empty 'choice' list"), option.id, opt_type)
 			return
 		endif
 	endif
@@ -72,7 +72,7 @@ export def Register(option: dict<any>)
 			Apply(option.id, val_to_apply)
 		endif
 	catch
-		echom printf(gettext("Error applying option '%s'", "supravim"), v:exception)
+		echom printf(g:SupraGettext("Error applying option '%s'"), v:exception)
 	endtry
 enddef
 
@@ -114,7 +114,7 @@ def IsAllowed(id: string, value: any): bool
 	if opt_type == 'multiple_choice'
 		for part in SplitChoices(value)
 			if index(registry[id].choice, part) == -1
-				echom printf(gettext("Invalid value '%s', expected one of: %s", "supravim"),
+				echom printf(g:SupraGettext("Invalid value '%s', expected one of: %s"),
 					part, join(registry[id].choice, ', '))
 				return false
 			endif
@@ -125,7 +125,7 @@ def IsAllowed(id: string, value: any): bool
 		return true
 	endif
 	if index(registry[id].choice, value) == -1
-		echom printf(gettext("Invalid value '%s', expected one of: %s", "supravim"),
+		echom printf(g:SupraGettext("Invalid value '%s', expected one of: %s"),
 			value, join(registry[id].choice, ', '))
 		return false
 	endif

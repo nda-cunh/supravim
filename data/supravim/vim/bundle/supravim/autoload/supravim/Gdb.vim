@@ -13,7 +13,7 @@ export def Gdbf()
     set nosplitright
 
 	if &filetype != 'c' && &filetype != 'cpp' && &filetype != 'vala' && &filetype != 'hpp'
-		echo gettext("What exactly do you want to debug?", "supravim")
+		echo g:SupraGettext("What exactly do you want to debug?")
 	else
 		set splitbelow nosplitbelow
 		set splitright nosplitright

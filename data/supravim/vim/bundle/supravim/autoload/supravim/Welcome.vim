@@ -8,7 +8,7 @@ export def Welcome()
 	highlight SupraVimYellow guifg=#e4bf7d ctermfg=Yellow
 	var timer = timer_start(50, (_) => {
 		echohl SupraVimYellow
-		echo gettext("Welcome to SupraVim ! Press <F12> for help or customize your settings.", "supravim")
+		echo g:SupraGettext("Welcome to SupraVim ! Press <F12> for help or customize your settings.")
 		echohl None
 	})
 enddef

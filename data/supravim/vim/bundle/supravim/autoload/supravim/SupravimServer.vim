@@ -23,7 +23,7 @@ export def RunServer(project_root: string)
 enddef
 
 def CloseServer(ch: channel)
-	echom gettext("Supravim-Server closed", "supravim")
+	echom g:SupraGettext("Supravim-Server closed")
 	augroup SupravimServer
 		autocmd!
 	augroup END
