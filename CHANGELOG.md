@@ -1,6 +1,8 @@
 # 6.85
+- stdheader: undo now groups all changes (not just the header)
 - Fix Vala syntax: code after a `"""` verbatim string was sometimes highlighted as a string after a jump
 - Fix: calls to `gettext(text, 'supravim')` replaced by `g:SupraGettext(text)` for compatibility
+- Remove useless files
 
 # 6.84
 - Rework the 42 header: automatically resolve header merge conflicts and remove the old 42 plugin cleanly
