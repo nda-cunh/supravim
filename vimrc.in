@@ -18,6 +18,13 @@ if (has("termguicolors"))
 	set termguicolors
 endif
 
+if argc() > 1
+  augroup AutoTabs
+    autocmd!
+    autocmd VimEnter * silent tab ball | tabfirst
+  augroup END
+endif
+
 set t_Co=256
 set background=dark
 
@@ -667,5 +674,12 @@ autocmd VimEnter __SNAKE__ {
 autocmd VimEnter __PACMAN__ {
 	:Pacman
 }
+
+if argc() > 1
+  augroup AutoTabs
+    autocmd!
+    autocmd VimEnter * ++once silent tab ball | tabfirst
+  augroup END
+endif
 
 autocmd VimEnter * timer_start(20, (_) => WelcomeModule.Welcome())
