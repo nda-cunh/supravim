@@ -65,8 +65,6 @@ subdir('completions')
 # Suprapack
 ###################################
 
-suprapack_bin = find_program('suprapack', required: false)
-
 meson.add_install_script('suprapack_build.sh')
 
 if get_option('suprapack') == true
