@@ -1,5 +1,7 @@
 # 6.86
 - Fix in SupraTree :e or :tabnew in SupraTree buffer
+- Fix bad print path in SupraWater
+- Use SupraIcons color now for draw icons in SupraWater
 
 # 6.85
 - stdheader: undo now groups all changes (not just the header)
