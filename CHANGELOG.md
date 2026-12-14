@@ -1,3 +1,6 @@
+# 6.86
+- Fix in SupraTree :e or :tabnew in SupraTree buffer
+
 # 6.85
 - stdheader: undo now groups all changes (not just the header)
 - Fix Vala syntax: code after a `"""` verbatim string was sometimes highlighted as a string after a jump
