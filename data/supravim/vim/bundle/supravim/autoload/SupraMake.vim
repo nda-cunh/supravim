@@ -1127,7 +1127,7 @@ export def Panel(name: string = '')
 		elseif key == "\<Down>"
 			MoveList(true, 1)
 			return Base.BLOCK
-		elseif key == "\<C-t>"
+		elseif key == "\<C-t>" || key == "\<C-Left>" || key == "\<C-Right>"
 			ShowPage(page == 1 ? 2 : 1)
 			return Base.BLOCK
 		elseif key == "\<C-s>"
