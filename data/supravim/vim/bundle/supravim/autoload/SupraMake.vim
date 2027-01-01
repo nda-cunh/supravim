@@ -289,6 +289,15 @@ augroup SupraMakeResize
 	autocmd!
 augroup END
 
+def g:SupraMakeResizePanel()
+	ResizePanel()
+enddef
+
+augroup SupraMakePanelResize
+	autocmd!
+	autocmd VimResized,WinResized * call g:SupraMakeResizePanel()
+augroup END
+
 var pending_qf = false
 
 var use_qf     = true
@@ -524,8 +533,22 @@ def Wrap(s: string, w: number): list<string>
 enddef
 
 var panel_open = false
+var PanelResize: func = null_function
+var panel_resize_timer = -1
 
-export def Panel(name: string = '')
+export def ResizePanel()
+	if panel_resize_timer != -1
+		timer_stop(panel_resize_timer)
+	endif
+	panel_resize_timer = timer_start(100, (_) => {
+		panel_resize_timer = -1
+		if PanelResize != null_function
+			PanelResize()
+		endif
+	})
+enddef
+
+export def Panel(name: string = '', initial_page: number = 0)
 	if Busy()
 		return
 	endif
@@ -591,7 +614,7 @@ export def Panel(name: string = '')
 		Notify.Notification(['SupraMake', 'No slot yet: press the key of the one to open'], {type: 'warning'})
 		return
 	endif
-	var page = SlotCfg(slot).kind == 'cmd' ? 2 : 1
+	var page = initial_page > 0 ? initial_page : (SlotCfg(slot).kind == 'cmd' ? 2 : 1)
 	var slots = copy(SlotNames())
 
 	var fkeys: dict<string> = {}
@@ -1010,6 +1033,11 @@ export def Panel(name: string = '')
 		endif
 		closing = true
 		panel_open = false
+		PanelResize = null_function
+		if panel_resize_timer != -1
+			timer_stop(panel_resize_timer)
+			panel_resize_timer = -1
+		endif
 		Commit()
 		CommitCmd()
 		var pr = Project()
@@ -1319,6 +1347,16 @@ export def Panel(name: string = '')
 		pop.AddEventClose((_) => CloseAll())
 		pop.AddEventKeyPressedFocus(PanelKey)
 	endfor
+
+	PanelResize = () => {
+		if closing || !panel_open
+			return
+		endif
+		const saved_slot = slot
+		const saved_page = page
+		CloseAll()
+		timer_start(0, (_) => Panel(saved_slot, saved_page))
+	}
 
 	const idx = index(rules, current)
 	if idx > 0
