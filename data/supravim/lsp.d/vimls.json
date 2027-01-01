@@ -1,0 +1,6 @@
+{
+  "name": "vimls",
+  "command": "vimls",
+  "allowed": "vim,vi",
+  "command_help": "suprapack add vimls"
+}
