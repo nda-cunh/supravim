@@ -3,24 +3,12 @@ vim9script
 var keepre = &regexpengine
 &regexpengine = 1
 
-# Vim syntax file
-# Language:		HTML
-# Maintainer:		Doug Kearns <dougkearns@gmail.com>
-# Previous Maintainers: Jorge Maldonado Ventura <jorgesumle@freakspot.net>
-#			Claudio Fleiner <claudio@fleiner.com>
-# Last Change:		2023 Nov 28
-# 2024 Jul 30 by Vim Project: increase syn-sync-minlines to 250
-# 2025 May 10 by Vim Project: update comment
-
-# See :help html.vim for some comments and a description of the options
-
-# quit when a syntax file was already loaded
 if !exists("g:main_syntax")
-  if exists("b:current_syntax")
-    &regexpengine = keepre
-    finish
-  endif
-  g:main_syntax = 'html'
+	if exists("b:current_syntax")
+		&regexpengine = keepre
+		finish
+	endif
+	g:main_syntax = 'html'
 endif
 
 
@@ -96,7 +84,6 @@ syn match   htmlArg contained "\<\%(http-equiv\|href\|title\)="me=e-1
 
 syn keyword htmlArg contained role
 
-# ARIA attributes {{{1
 var aria =<< trim END
   activedescendant
   atomic
@@ -156,14 +143,13 @@ var aria_deprecated =<< trim END
 END
 
 extend(aria, aria_deprecated)
-exe 'syn match htmlArg contained "\%#=1\<aria-\%(' .. aria->join('\|') .. '\)\>"'
-# }}}
+exe 'syn match htmlArg contained "\<aria-\%(' .. aria->join('\|') .. '\)\>"'
 
 # Netscape extensions
 syn keyword htmlTagName contained frame noframes frameset nobr blink
 syn keyword htmlTagName contained layer ilayer nolayer spacer
 syn keyword htmlArg	contained frameborder noresize pagex pagey above below
-syn keyword htmlArg	contained left top visibility clip id noshade
+syn keyword htmlArg	contained left top visibility clip noshade
 syn match   htmlArg	contained "\<z-index\>"
 
 # Microsoft extensions
@@ -202,17 +188,17 @@ syn match htmlSpecialChar "&#\=[0-9A-Za-z]\{1,32};"
 
 # Comments (the real ones or the old netscape ones)
 if exists("g:html_wrong_comments")
-  syn region htmlComment	start=+<!--+	end=+--\s*>+	contains=@Spell
+	syn region htmlComment	start=+<!--+	end=+--\s*>+	contains=@Spell
 else
-  # The HTML 5.2 syntax 8.2.4.41: bogus comment is parser error; browser skips until next &gt
-  syn region htmlComment	start=+<!+	end=+>+		contains=htmlCommentError keepend
-  # Idem 8.2.4.42,51: Comment starts with <!-- and ends with -->
-  # Idem 8.2.4.43,44: Except <!--> and <!---> are parser errors
-  # Idem 8.2.4.52: dash-dash-bang (--!>) is error ignored by parser, also closes comment
-  syn region htmlComment matchgroup=htmlComment start=+<!--\%(-\?>\)\@!+	end=+--!\?>+	contains=htmlCommentNested,@htmlPreProc,@Spell keepend
-  # Idem 8.2.4.49: nested comment is parser error, except <!--> is all right
-  syn match htmlCommentNested contained "<!-->\@!"
-  syn match htmlCommentError  contained "[^><!]"
+	# The HTML 5.2 syntax 8.2.4.41: bogus comment is parser error; browser skips until next &gt
+	syn region htmlComment	start=+<!+	end=+>+		contains=htmlCommentError keepend
+	# Idem 8.2.4.42,51: Comment starts with <!-- and ends with -->
+	# Idem 8.2.4.43,44: Except <!--> and <!---> are parser errors
+	# Idem 8.2.4.52: dash-dash-bang (--!>) is error ignored by parser, also closes comment
+	syn region htmlComment matchgroup=htmlComment start=+<!--\%(-\?>\)\@!+	end=+--!\?>+	contains=htmlCommentNested,@htmlPreProc,@Spell keepend
+	# Idem 8.2.4.49: nested comment is parser error, except <!--> is all right
+	syn match htmlCommentNested contained "<!-->\@!"
+	syn match htmlCommentError  contained "[^><!]"
 endif
 syn region htmlDoctype	start=+<!DOCTYPE+	end=+>+ keepend
 
@@ -226,120 +212,100 @@ syn match htmlPreProcAttrError contained "\w\+="he=e-1
 syn match htmlPreProcAttrName contained "\%(expr\|errmsg\|sizefmt\|timefmt\|var\|cgi\|cmd\|file\|virtual\|value\)="he=e-1
 
 if !exists("g:html_no_rendering")
-  # rendering
-  syn cluster htmlTop contains=@Spell,htmlTag,htmlEndTag,htmlSpecialChar,htmlPreProc,htmlComment,htmlLink,javaScript,@htmlPreproc
+	# rendering
+	syn cluster htmlTop contains=@Spell,htmlTag,htmlEndTag,htmlSpecialChar,htmlPreProc,htmlComment,htmlLink,javaScript,@htmlPreproc
 
-  syn region htmlStrike start="<\z(del\|s\|strike\)\>" end="</\z1\_s*>"me=s-1 contains=@htmlTop
+	syn region htmlStrike start="<\z(del\|s\|strike\)\>" end="</\z1\_s*>"me=s-1 contains=@htmlTop
+	syn region htmlUnderline start="<u\>" end="</u\_s*>"me=s-1 contains=@htmlTop
 
-  syn region htmlBold start="<\z(b\|strong\)\>" end="</\z1\_s*>"me=s-1 contains=@htmlTop,htmlBoldUnderline,htmlBoldItalic
-  syn region htmlBoldUnderline contained start="<u\>" end="</u\_s*>"me=s-1 contains=@htmlTop,htmlBoldUnderlineItalic
-  syn region htmlBoldItalic contained start="<\z(i\|em\)\>" end="</\z1\_s*>"me=s-1 contains=@htmlTop,htmlBoldItalicUnderline
-  syn region htmlBoldUnderlineItalic contained start="<\z(i\|em\)\>" end="</\z1\_s*>"me=s-1 contains=@htmlTop
-  syn region htmlBoldItalicUnderline contained start="<u\>" end="</u\_s*>"me=s-1 contains=@htmlTop,htmlBoldUnderlineItalic
-
-  syn region htmlUnderline start="<u\>" end="</u\_s*>"me=s-1 contains=@htmlTop,htmlUnderlineBold,htmlUnderlineItalic
-  syn region htmlUnderlineBold contained start="<\z(b\|strong\)\>" end="</\z1\_s*>"me=s-1 contains=@htmlTop,htmlUnderlineBoldItalic
-  syn region htmlUnderlineItalic contained start="<\z(i\|em\)\>" end="</\z1\_s*>"me=s-1 contains=@htmlTop,htmlUnderlineItalicBold
-  syn region htmlUnderlineItalicBold contained start="<\z(b\|strong\)\>" end="</\z1\_s*>"me=s-1 contains=@htmlTop
-  syn region htmlUnderlineBoldItalic contained start="<\z(i\|em\)\>" end="</\z1\_s*>"me=s-1 contains=@htmlTop
-
-  syn region htmlItalic start="<i\>" end="</i\_s*>"me=s-1 contains=@htmlTop,htmlItalicBold,htmlItalicUnderline
-  syn region htmlItalic start="<em\>" end="</em\_s*>"me=s-1 contains=@htmlTop
-  syn region htmlItalicBold contained start="<\z(b\|strong\)\>" end="</\z1\_s*>"me=s-1 contains=@htmlTop,htmlItalicBoldUnderline
-  syn region htmlItalicBoldUnderline contained start="<u\>" end="</u\_s*>"me=s-1 contains=@htmlTop
-  syn region htmlItalicUnderline contained start="<u\>" end="</u\_s*>"me=s-1 contains=@htmlTop,htmlItalicUnderlineBold
-  syn region htmlItalicUnderlineBold contained start="<\z(b\|strong\)\>" end="</\z1\_s*>"me=s-1 contains=@htmlTop
-
-  syn match htmlLeadingSpace "^\s\+" contained
-  syn region htmlLink start="<a\>\_[^>]*\<href\>" end="</a\_s*>"me=s-1 contains=@Spell,htmlTag,htmlEndTag,htmlSpecialChar,htmlPreProc,htmlComment,htmlLeadingSpace,javaScript,@htmlPreproc
-  syn region htmlH1 start="<h1\>" end="</h1\_s*>"me=s-1 contains=@htmlTop
-  syn region htmlH2 start="<h2\>" end="</h2\_s*>"me=s-1 contains=@htmlTop
-  syn region htmlH3 start="<h3\>" end="</h3\_s*>"me=s-1 contains=@htmlTop
-  syn region htmlH4 start="<h4\>" end="</h4\_s*>"me=s-1 contains=@htmlTop
-  syn region htmlH5 start="<h5\>" end="</h5\_s*>"me=s-1 contains=@htmlTop
-  syn region htmlH6 start="<h6\>" end="</h6\_s*>"me=s-1 contains=@htmlTop
-  syn region htmlHead start="<head\>" end="</head\_s*>"me=s-1 end="<body\>"me=s-1 end="<h[1-6]\>"me=s-1 contains=htmlTag,htmlEndTag,htmlSpecialChar,htmlPreProc,htmlComment,htmlLink,htmlTitle,javaScript,cssStyle,@htmlPreproc
-  syn region htmlTitle start="<title\>" end="</title\_s*>"me=s-1 contains=htmlTag,htmlEndTag,htmlSpecialChar,htmlPreProc,htmlComment,javaScript,@htmlPreproc
+	syn match htmlLeadingSpace "^\s\+" contained
+	syn region htmlLink start="<a\>\_[^>]*\<href\>" end="</a\_s*>"me=s-1 contains=@Spell,htmlTag,htmlEndTag,htmlSpecialChar,htmlPreProc,htmlComment,htmlLeadingSpace,javaScript,@htmlPreproc
+	syn region htmlH1 start="<h1\>" end="</h1\_s*>"me=s-1 contains=@htmlTop
+	syn region htmlH2 start="<h2\>" end="</h2\_s*>"me=s-1 contains=@htmlTop
+	syn region htmlH3 start="<h3\>" end="</h3\_s*>"me=s-1 contains=@htmlTop
+	syn region htmlH4 start="<h4\>" end="</h4\_s*>"me=s-1 contains=@htmlTop
+	syn region htmlH5 start="<h5\>" end="</h5\_s*>"me=s-1 contains=@htmlTop
+	syn region htmlH6 start="<h6\>" end="</h6\_s*>"me=s-1 contains=@htmlTop
+	syn region htmlHead start="<head\>" end="</head\_s*>"me=s-1 end="<body\>"me=s-1 end="<h[1-6]\>"me=s-1 contains=htmlTag,htmlEndTag,htmlSpecialChar,htmlPreProc,htmlComment,htmlLink,htmlTitle,javaScript,cssStyle,@htmlPreproc
+	syn region htmlTitle start="<title\>" end="</title\_s*>"me=s-1 contains=htmlTag,htmlEndTag,htmlSpecialChar,htmlPreProc,htmlComment,javaScript,@htmlPreproc
 endif
 
 syn keyword htmlTagName		contained noscript
 syn keyword htmlSpecialTagName	contained script style
 if g:main_syntax != 'java' || exists("java_javascript")
-  # JAVA SCRIPT
-  if search('\c<script\>\|\<on\a\+\s*=\|&{', 'nw') > 0
-    syn include @htmlJavaScript syntax/javascript.vim
-    unlet b:current_syntax
-  endif
-  syn region  javaScript start=+<script\>\_[^>]*>+ keepend end=+</script\_[^>]*>+me=s-1 contains=@htmlJavaScript,htmlCssStyleComment,htmlScriptTag,@htmlPreproc
-  syn region  htmlScriptTag	contained start=+<script+ end=+>+ fold contains=htmlTagN,htmlString,htmlAnyArg,htmlArg,htmlValue,htmlTagError,htmlEvent
-  hi def link htmlScriptTag htmlTag
+	# JAVA SCRIPT
+	if search('\c<script\>\|\<on\a\+\s*=\|&{', 'nw') > 0
+		syn include @htmlJavaScript syntax/javascript.vim
+		unlet b:current_syntax
+	endif
+	syn region  javaScript start=+<script\>\_[^>]*>+ keepend end=+</script\_[^>]*>+me=s-1 contains=@htmlJavaScript,htmlCssStyleComment,htmlScriptTag,@htmlPreproc
+	syn region  htmlScriptTag	contained start=+<script+ end=+>+ fold contains=htmlTagN,htmlString,htmlAnyArg,htmlArg,htmlValue,htmlTagError,htmlEvent
+	hi def link htmlScriptTag htmlTag
 
-  # html events (i.e. arguments that include javascript commands)
-  if exists("g:html_extended_events")
-    syn region htmlEvent	contained start=+\<on\a\+\s*=[\t ]*'+ end=+'+ contains=htmlEventSQ
-    syn region htmlEvent	contained start=+\<on\a\+\s*=[\t ]*"+ end=+"+ contains=htmlEventDQ
-  else
-    syn region htmlEvent	contained start=+\<on\a\+\s*=[\t ]*'+ end=+'+ keepend contains=htmlEventSQ
-    syn region htmlEvent	contained start=+\<on\a\+\s*=[\t ]*"+ end=+"+ keepend contains=htmlEventDQ
-  endif
-  syn region htmlEventSQ	contained start=+'+ms=s+1 end=+'+me=s-1 contains=@htmlJavaScript
-  syn region htmlEventDQ	contained start=+"+ms=s+1 end=+"+me=s-1 contains=@htmlJavaScript
-  hi def link htmlEventSQ htmlEvent
-  hi def link htmlEventDQ htmlEvent
+	# html events (i.e. arguments that include javascript commands)
+	if exists("g:html_extended_events")
+		syn region htmlEvent	contained start=+\<on\a\+\s*=[\t ]*'+ end=+'+ contains=htmlEventSQ
+		syn region htmlEvent	contained start=+\<on\a\+\s*=[\t ]*"+ end=+"+ contains=htmlEventDQ
+	else
+		syn region htmlEvent	contained start=+\<on\a\+\s*=[\t ]*'+ end=+'+ keepend contains=htmlEventSQ
+		syn region htmlEvent	contained start=+\<on\a\+\s*=[\t ]*"+ end=+"+ keepend contains=htmlEventDQ
+	endif
+	syn region htmlEventSQ	contained start=+'+ms=s+1 end=+'+me=s-1 contains=@htmlJavaScript
+	syn region htmlEventDQ	contained start=+"+ms=s+1 end=+"+me=s-1 contains=@htmlJavaScript
+	hi def link htmlEventSQ htmlEvent
+	hi def link htmlEventDQ htmlEvent
 
-  # a javascript expression is used as an arg value
-  syn region  javaScriptExpression contained start=+&{+ keepend end=+};+ contains=@htmlJavaScript,@htmlPreproc
+	# a javascript expression is used as an arg value
+	syn region  javaScriptExpression contained start=+&{+ keepend end=+};+ contains=@htmlJavaScript,@htmlPreproc
 endif
 
 if g:main_syntax != 'java' || exists("java_vb")
-  # VB SCRIPT
-  if search('\cvbscript', 'nw') > 0
-    syn include @htmlVbScript syntax/vb.vim
-    unlet b:current_syntax
-  endif
-  syn region  javaScript start=+<script \_[^>]*language *=\_[^>]*vbscript\_[^>]*>+ keepend end=+</script\_[^>]*>+me=s-1 contains=@htmlVbScript,htmlCssStyleComment,htmlScriptTag,@htmlPreproc
+	# VB SCRIPT
+	if search('\cvbscript', 'nw') > 0
+		syn include @htmlVbScript syntax/vb.vim
+		unlet b:current_syntax
+	endif
+	syn region  javaScript start=+<script \_[^>]*language *=\_[^>]*vbscript\_[^>]*>+ keepend end=+</script\_[^>]*>+me=s-1 contains=@htmlVbScript,htmlCssStyleComment,htmlScriptTag,@htmlPreproc
 endif
 
 syn cluster htmlJavaScript	add=@htmlPreproc
 
 if g:main_syntax != 'java' || exists("java_css")
-  # embedded style sheets
-  syn keyword htmlArg		contained media
-  var has_css = search('\c<style\>\|\<style\s*=', 'nw') > 0
-  if has_css
-    syn include @htmlCss syntax/css.vim
-    unlet b:current_syntax
-  endif
-  syn iskeyword @,48-57,_,192-255,-
-  syn region cssStyle start=+<style+ keepend end=+</style>+ contains=@htmlCss,htmlTag,htmlEndTag,htmlCssStyleComment,@htmlPreproc
-  syn match htmlCssStyleComment contained "\%(<!--\|-->\)"
-  if has_css
-    syn region htmlCssDefinition matchgroup=htmlArg start='style="' keepend matchgroup=htmlString end='"' contains=css.*Attr,css.*Prop,cssComment,cssLength,cssColor,cssURL,cssImportant,cssError,cssString,@htmlPreproc
-  endif
-  hi def link htmlStyleArg htmlString
+	# embedded style sheets
+	syn keyword htmlArg		contained media
+	var has_css = search('\c<style\>\|\<style\s*=', 'nw') > 0
+	if has_css
+		syn include @htmlCss syntax/css.vim
+		unlet b:current_syntax
+	endif
+	syn iskeyword @,48-57,_,192-255,-
+	syn region cssStyle start=+<style+ keepend end=+</style>+ contains=@htmlCss,htmlTag,htmlEndTag,htmlCssStyleComment,@htmlPreproc
+	syn match htmlCssStyleComment contained "\%(<!--\|-->\)"
+	if has_css
+		syn region htmlCssDefinition matchgroup=htmlArg start='style="' keepend matchgroup=htmlString end='"' contains=css.*Attr,css.*Prop,cssComment,cssLength,cssColor,cssURL,cssImportant,cssError,cssString,@htmlPreproc
+	endif
 endif
 
 if g:main_syntax == "html"
-  # synchronizing (does not always work if a comment includes legal
-  # html tags, but doing it right would mean to always start
-  # at the first line, which is too slow)
-  syn sync fromstart
-  syn sync match htmlHighlight groupthere NONE "<[/a-zA-Z]"
-  syn sync match htmlHighlight groupthere javaScript "<script"
-  syn sync match htmlHighlight groupthere cssStyle "<style"
-  syn sync match htmlHighlightSkip "^.*['\"].*$"
-  exe "syn sync minlines=" .. get(g:, 'html_minlines', 50)
+	# synchronizing (does not always work if a comment includes legal
+	# html tags, but doing it right would mean to always start
+	# at the first line, which is too slow)
+	syn sync match htmlHighlight groupthere NONE "<[/a-zA-Z]"
+	syn sync match htmlHighlight groupthere javaScript "<script"
+	syn sync match htmlHighlight groupthere cssStyle "<style"
+	syn sync match htmlHighlightSkip "^.*['\"].*$"
+	exe "syn sync minlines=" .. get(g:, 'html_minlines', 50)
 endif
 
 # Folding
 # (Originally written by Ingo Karkat and Marcus Zanona; see
 # https://vi.stackexchange.com/questions/2306/html-syntax-folding-in-vim .)
 if get(g:, "html_syntax_folding", 0)
-  syn region htmlFold start="<\z(\<\%(area\|base\|br\|col\|command\|embed\|hr\|img\|input\|keygen\|link\|meta\|param\|source\|track\|wbr\>\)\@![a-z-]\+\>\)\%(\_s*\_[^/]\?>\|\_s\_[^>]*\_[^>/]>\)" end="</\z1\_s*>" fold transparent keepend extend containedin=htmlHead,htmlH\d
-  # fold comments (the real ones and the old Netscape ones)
-  if exists("g:html_wrong_comments")
-    syn region htmlComment start=+<!--+ end=+--\s*>\%(\n\s*<!--\)\@!+ contains=@Spell fold
-  endif
+	syn region htmlFold start="<\z(\<\%(area\|base\|br\|col\|command\|embed\|hr\|img\|input\|keygen\|link\|meta\|param\|source\|track\|wbr\>\)\@![a-z-]\+\>\)\%(\_s*\_[^/]\?>\|\_s\_[^>]*\_[^>/]>\)" end="</\z1\_s*>" fold transparent keepend extend containedin=htmlHead,htmlH\d
+	# fold comments (the real ones and the old Netscape ones)
+	if exists("g:html_wrong_comments")
+		syn region htmlComment start=+<!--+ end=+--\s*>\%(\n\s*<!--\)\@!+ contains=@Spell fold
+	endif
 endif
 
 # The default highlighting.
@@ -356,38 +322,20 @@ hi def link htmlValue			String
 hi def link htmlSpecialChar		Special
 
 if !exists("g:html_no_rendering")
-  hi def link htmlH1			  Title
-  hi def link htmlH2			  htmlH1
-  hi def link htmlH3			  htmlH2
-  hi def link htmlH4			  htmlH3
-  hi def link htmlH5			  htmlH4
-  hi def link htmlH6			  htmlH5
-  hi def link htmlHead			  PreProc
-  hi def link htmlTitle			  Title
-  hi def link htmlBoldItalicUnderline	  htmlBoldUnderlineItalic
-  hi def link htmlUnderlineBold		  htmlBoldUnderline
-  hi def link htmlUnderlineItalicBold	  htmlBoldUnderlineItalic
-  hi def link htmlUnderlineBoldItalic	  htmlBoldUnderlineItalic
-  hi def link htmlItalicUnderline	  htmlUnderlineItalic
-  hi def link htmlItalicBold		  htmlBoldItalic
-  hi def link htmlItalicBoldUnderline	  htmlBoldUnderlineItalic
-  hi def link htmlItalicUnderlineBold	  htmlBoldUnderlineItalic
-  hi def link htmlLink			  Underlined
-  hi def link htmlLeadingSpace		  None
-  if !exists("g:html_my_rendering")
-    hi def htmlBold		   term=bold cterm=bold gui=bold
-    hi def htmlBoldUnderline	   term=bold,underline cterm=bold,underline gui=bold,underline
-    hi def htmlBoldItalic	   term=bold,italic cterm=bold,italic gui=bold,italic
-    hi def htmlBoldUnderlineItalic term=bold,italic,underline cterm=bold,italic,underline gui=bold,italic,underline
-    hi def htmlUnderline	   term=underline cterm=underline gui=underline
-    hi def htmlUnderlineItalic	   term=italic,underline cterm=italic,underline gui=italic,underline
-    hi def htmlItalic		   term=italic cterm=italic gui=italic
-    if v:version > 800 || v:version == 800 && has("patch1038")
-      hi def htmlStrike	term=strikethrough cterm=strikethrough gui=strikethrough
-    else
-      hi def htmlStrike	term=underline cterm=underline gui=underline
-    endif
-  endif
+	hi def link htmlH1			  Title
+	hi def link htmlH2			  htmlH1
+	hi def link htmlH3			  htmlH2
+	hi def link htmlH4			  htmlH3
+	hi def link htmlH5			  htmlH4
+	hi def link htmlH6			  htmlH5
+	hi def link htmlHead			  PreProc
+	hi def link htmlTitle			  Title
+	hi def link htmlLink			  Underlined
+	hi def link htmlLeadingSpace		  None
+	if !exists("g:html_my_rendering")
+		hi def htmlUnderline	term=underline cterm=underline gui=underline
+		hi def htmlStrike	term=strikethrough cterm=strikethrough gui=strikethrough
+	endif
 endif
 
 hi def link htmlPreStmt		   PreProc
@@ -413,10 +361,7 @@ hi def link htmlCssDefinition	   Special
 b:current_syntax = "html"
 
 if g:main_syntax == 'html'
-  unlet g:main_syntax
+	unlet g:main_syntax
 endif
-
-
-# vim: nowrap sw=2 sts=2 ts=8 noet fdm=marker:
 
 &regexpengine = keepre
